@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEGIS Emergency Response</title>
+<style>
+  :root { --red:#e5383b; --red-dark:#ba181b; --ink:#161a23; --ink2:#5b6475; --line:#e6e9ef; --bg:#f4f6fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  .hidden { display:none !important; }
+
+  /* ---------- Login ---------- */
+  #loginPage { min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#161a23 0%,#2b1b20 55%,#ba181b 100%); padding:16px; }
+  .login { background:#fff; width:380px; max-width:100%; border-radius:16px; padding:36px 32px; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+  .brand { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  .logo { width:44px; height:44px; border-radius:12px; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; }
+  .brand h1 { margin:0; font-size:26px; letter-spacing:4px; }
+  .login p { margin:0 0 24px; color:var(--ink2); font-size:14px; }
+  .login label { margin-top:12px; }
+  .login button { width:100%; margin-top:20px; padding:12px; font-size:15px; }
+  .hint { margin-top:14px; font-size:12px; color:var(--ink2); text-align:center; }
+
+  /* ---------- Layout ---------- */
+  header { background:var(--ink); color:#fff; padding:12px 28px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  header .logo { width:34px; height:34px; font-size:17px; border-radius:9px; }
+  header .title { font-weight:700; letter-spacing:3px; font-size:18px; }
+  header .sub { color:#9aa3b5; font-size:13px; }
+  header .sp { flex:1; }
+  .user { background:#262c3a; padding:6px 12px; border-radius:20px; font-size:13px; }
+  header a { color:#cfd6e4; text-decoration:none; font-size:13px; }
+  header a:hover { color:#fff; }
+
+  .wrap { padding:22px 28px; max-width:1400px; margin:0 auto; }
+  .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:20px; }
+  .stat { background:#fff; border-radius:12px; padding:16px 18px; cursor:pointer; border:2px solid transparent;
+    box-shadow:0 1px 3px rgba(0,0,0,.06); transition:.15s; }
+  .stat:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.08); }
+  .stat.active { border-color:var(--red); }
+  .stat .ico { font-size:22px; }
+  .stat .num { font-size:28px; font-weight:700; margin-top:6px; }
+  .stat .lbl { color:var(--ink2); font-size:13px; }
+  .stat .port { color:#9aa3b5; font-size:11px; margin-top:2px; }
+
+  .grid { display:grid; grid-template-columns:340px 1fr; gap:18px; align-items:start; }
+  .card { background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.06); min-width:0; }
+  .card h2 { margin:0; font-size:17px; }
+  .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; }
+
+  label { display:block; font-size:12px; font-weight:600; color:var(--ink2); margin:10px 0 4px; }
+  input, select { width:100%; padding:9px 11px; border:1px solid #d3d8e2; border-radius:8px; font-size:14px; font-family:inherit; background:#fff; }
+  input:focus, select:focus { outline:none; border-color:var(--red); box-shadow:0 0 0 3px rgba(229,56,59,.15); }
+  button { background:var(--red); color:#fff; border:0; border-radius:8px; padding:9px 16px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
+  button:hover { background:var(--red-dark); }
+  button.ghost { background:#eef0f4; color:var(--ink); }
+  button.ghost:hover { background:#e1e5ec; }
+  button.sm { padding:5px 10px; font-size:12px; }
+  form button[type=submit] { width:100%; margin-top:18px; padding:11px; }
+
+  .search { width:220px; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; padding:10px; background:#f7f8fb; color:var(--ink2); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.4px; white-space:nowrap; }
+  td { padding:10px; border-bottom:1px solid var(--line); white-space:nowrap; vertical-align:middle; }
+  tr:hover td { background:#fafbfd; }
+  td.wide { white-space:normal; min-width:200px; }
+  td select { width:auto; padding:4px 6px; font-size:12px; }
+  .actions { display:flex; gap:6px; align-items:center; }
+  .empty { text-align:center; color:var(--ink2); padding:30px; }
+
+  .badge { display:inline-block; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:.3px; }
+  .b-red { background:#fde2e2; color:#b42318; } .b-orange { background:#feecd5; color:#b54708; }
+  .b-yellow { background:#fef7c3; color:#854a0e; } .b-green { background:#dcfae6; color:#067647; }
+  .b-blue { background:#dbeafe; color:#1d4ed8; } .b-grey { background:#eef0f4; color:#475467; }
+
+  .msg { font-size:13px; min-height:18px; margin-top:8px; }
+  .ok { color:#067647; } .err { color:#b42318; }
+  .toast { position:fixed; bottom:22px; right:22px; background:var(--ink); color:#fff; padding:12px 18px; border-radius:10px;
+    font-size:14px; box-shadow:0 8px 24px rgba(0,0,0,.25); opacity:0; transform:translateY(10px); transition:.25s; pointer-events:none; }
+  .toast.show { opacity:1; transform:none; }
+  .toast.bad { background:#b42318; }
+
+  @media (max-width:1100px) { .stats { grid-template-columns:repeat(3,1fr); } .grid { grid-template-columns:1fr; } }
+  @media (max-width:600px) { .stats { grid-template-columns:repeat(2,1fr); } .wrap, header { padding-left:16px; padding-right:16px; } .search { width:100%; } }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginPage">
+  <div class="login">
+    <div class="brand"><div class="logo">A</div><h1>AEGIS</h1></div>
+    <p>Emergency Response Management System</p>
+    <label>Username</label>
+    <input id="username" value="admin1" autocomplete="username">
+    <label>Password</label>
+    <input id="password" type="password" value="password123" autocomplete="current-password">
+    <button onclick="login()">Sign in</button>
+    <div id="loginMsg" class="msg err"></div>
+    <div class="hint">Secured with JWT via API Gateway :8080</div>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="appPage" class="hidden">
+  <header>
+    <div class="logo">A</div>
+    <span class="title">AEGIS</span>
+    <span class="sub">Emergency Response Dashboard</span>
+    <span class="sp"></span>
+    <a href="http://localhost:8761" target="_blank">Eureka Dashboard ↗</a>
+    <span class="user" id="who"></span>
+    <button class="ghost sm" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head"><h2 id="formTitle"></h2></div>
+        <form id="form" onsubmit="createItem(event)"></form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 id="listTitle"></h2>
+          <div class="actions">
+            <input class="search" id="search" placeholder="Search..." oninput="renderTable()">
+            <button class="ghost sm" onclick="refreshAll()">↻ Refresh</button>
+          </div>
+        </div>
+        <div class="scroll"><table id="table"></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ================= CONFIG: one entry per microservice =================
+const SERVICES = {
+  incidents: { label:"Incidents", one:"Incident", icon:"🚨", port:8082,
+    fields:["title","description","type","severity","location","latitude","longitude","reportedBy"],
+    cols:["id","title","type","severity","status","location","reportedBy"],
+    statuses:["REPORTED","DISPATCHED","IN_PROGRESS","RESOLVED"] },
+  resources: { label:"Resources", one:"Resource", icon:"🚑", port:8083,
+    fields:["name","type","location","capacity","contactNumber"],
+    cols:["id","name","type","status","location","capacity","contactNumber"],
+    statuses:["AVAILABLE","DEPLOYED","MAINTENANCE"] },
+  responses: { label:"Responses", one:"Response", icon:"🚒", port:8084,
+    fields:["incidentId","resourceId","responderName","notes","etaMinutes"],
+    cols:["id","incidentId","resourceId","responderName","status","notes","etaMinutes"],
+    statuses:["ASSIGNED","EN_ROUTE","ON_SITE","COMPLETED"] },
+  notifications: { label:"Notifications", one:"Notification", icon:"🔔", port:8085,
+    fields:["recipient","type","message","priority"],
+    cols:["id","recipient","type","message","priority","status"] },
+  locations: { label:"Locations", one:"Location", icon:"📍", port:8086,
+    fields:["name","address","latitude","longitude","entityType","entityId"],
+    cols:["id","name","address","latitude","longitude","entityType","entityId"] }
+};
+const NUMBER_FIELDS = ["latitude","longitude","capacity","incidentId","resourceId","etaMinutes","entityId"];
+const REQUIRED = ["title","name","recipient","message","incidentId","resourceId"];
+const CHOICES = {
+  severity:["LOW","MEDIUM","HIGH","CRITICAL"],
+  priority:["NORMAL","HIGH","URGENT"],
+  entityType:["INCIDENT","RESOURCE"],
+  type_incidents:["FIRE","ACCIDENT","FLOOD","GAS_LEAK","MEDICAL","CRIME","OTHER"],
+  type_resources:["AMBULANCE","FIRE_TRUCK","POLICE_CAR","RESCUE_BOAT","CRANE"],
+  type_notifications:["INCIDENT_ALERT","ASSIGNMENT","STATUS_UPDATE"]
+};
+const WIDE = ["description","message","notes","address","title"];
+const BADGE = {
+  CRITICAL:"b-red", HIGH:"b-orange", MEDIUM:"b-yellow", LOW:"b-green", URGENT:"b-red", NORMAL:"b-grey",
+  REPORTED:"b-red", DISPATCHED:"b-orange", IN_PROGRESS:"b-blue", RESOLVED:"b-green",
+  AVAILABLE:"b-green", DEPLOYED:"b-orange", MAINTENANCE:"b-grey",
+  ASSIGNED:"b-yellow", EN_ROUTE:"b-blue", ON_SITE:"b-orange", COMPLETED:"b-green",
+  SENT:"b-blue", READ:"b-grey", INCIDENT:"b-red", RESOURCE:"b-blue"
+};
+
+let token = null, current = "incidents", data = {};
+try { token = sessionStorage.getItem("aegisToken"); } catch (e) {}
+
+// ================= HELPERS =================
+const $ = id => document.getElementById(id);
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function pretty(n) { return n.replace(/([A-Z])/g," $1").replace(/^./, c => c.toUpperCase()); }
+function cell(col, v) {
+  if (v == null || v === "") return '<span style="color:#b0b7c3">—</span>';
+  if (BADGE[v]) return `<span class="badge ${BADGE[v]}">${esc(v.replace("_"," "))}</span>`;
+  return esc(v);
+}
+let toastTimer;
+function toast(text, bad) {
+  const t = $("toast"); t.textContent = text; t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = "toast", 2600);
+}
+
+// Every call goes to the API Gateway (same origin :8080) with the JWT token
+async function api(method, path, body) {
+  const headers = { "Content-Type":"application/json" };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const text = await res.text();
+  let json = null; try { json = text ? JSON.parse(text) : null; } catch (e) { json = text; }
+  if (res.status === 401 && token) { logout(); throw new Error("Session expired - please sign in again"); }
+  if (!res.ok) throw new Error((json && json.message) || ("Request failed (" + res.status + ")"));
+  return json;
+}
+
+// ================= AUTH =================
+async function login() {
+  $("loginMsg").textContent = "";
+  try {
+    token = null;
+    const r = await api("POST", "/api/auth/login", { username:$("username").value.trim(), password:$("password").value });
+    token = r.token;
+    const who = r.username + " · " + r.role;
+    try { sessionStorage.setItem("aegisToken", token); sessionStorage.setItem("aegisUser", who); } catch (e) {}
+    $("who").textContent = who;
+    startApp();
+  } catch (e) { $("loginMsg").textContent = e.message; }
+}
+function logout() {
+  token = null;
+  try { sessionStorage.removeItem("aegisToken"); sessionStorage.removeItem("aegisUser"); } catch (e) {}
+  $("appPage").classList.add("hidden"); $("loginPage").classList.remove("hidden");
+}
+
+// ================= DASHBOARD =================
+function startApp() {
+  $("loginPage").classList.add("hidden"); $("appPage").classList.remove("hidden");
+  openTab(current); refreshAll();
+}
+function renderStats() {
+  $("stats").innerHTML = Object.keys(SERVICES).map(k => {
+    const s = SERVICES[k], n = data[k] ? data[k].length : "…";
+    return `<div class="stat ${k === current ? "active" : ""}" onclick="openTab('${k}')">
+      <div class="ico">${s.icon}</div><div class="num">${n}</div>
+      <div class="lbl">${s.label}</div><div class="port">${k.replace(/s$/,"")}-service · :${s.port}</div></div>`;
+  }).join("");
+}
+async function refreshAll() {
+  await Promise.all(Object.keys(SERVICES).map(async k => {
+    try { data[k] = await api("GET", "/api/" + k); } catch (e) { data[k] = []; if (k === current) toast(e.message, true); }
+  }));
+  renderStats(); renderTable();
+}
+async function loadOne(k) {
+  try { data[k] = await api("GET", "/api/" + k); } catch (e) { toast(e.message, true); }
+  renderStats(); renderTable();
+}
+function openTab(k) {
+  current = k; const s = SERVICES[k];
+  $("formTitle").textContent = "➕ Add " + s.one;
+  $("listTitle").textContent = s.icon + " All " + s.label;
+  $("search").value = "";
+  $("form").innerHTML = s.fields.map(f => {
+    const opts = CHOICES[f + "_" + k] || CHOICES[f];
+    const req = REQUIRED.includes(f) ? "required" : "";
+    const input = opts
+      ? `<select name="${f}">${opts.map(o => `<option>${o}</option>`).join("")}</select>`
+      : `<input name="${f}" ${req} ${NUMBER_FIELDS.includes(f) ? 'type="number" step="any"' : ""} placeholder="${pretty(f)}">`;
+    return `<label>${pretty(f)}${req ? " *" : ""}</label>${input}`;
+  }).join("") + `<button type="submit">Save ${s.one}</button>`;
+  renderStats();
+  if (data[k]) renderTable(); else loadOne(k);
+}
+function renderTable() {
+  const s = SERVICES[current], q = $("search").value.toLowerCase();
+  const rows = (data[current] || []).filter(r => !q || JSON.stringify(r).toLowerCase().includes(q))
+                                    .sort((a, b) => b.id - a.id);
+  const head = "<tr>" + s.cols.map(c => `<th>${pretty(c)}</th>`).join("") + "<th>Actions</th></tr>";
+  const body = rows.map(r => {
+    let a = "";
+    if (s.statuses) a += `<select title="Change status" onchange="setStatus(${r.id}, this.value)">` +
+      s.statuses.map(st => `<option ${st === r.status ? "selected" : ""}>${st}</option>`).join("") + `</select>`;
+    if (current === "notifications" && !r.read) a += `<button class="ghost sm" onclick="markRead(${r.id})">✓ Read</button>`;
+    a += `<button class="sm" onclick="removeItem(${r.id})">Delete</button>`;
+    return "<tr>" + s.cols.map(c => `<td class="${WIDE.includes(c) ? "wide" : ""}">${cell(c, r[c])}</td>`).join("") +
+      `<td><div class="actions">${a}</div></td></tr>`;
+  }).join("");
+  $("table").innerHTML = head + (body || `<tr><td class="empty" colspan="${s.cols.length + 1}">No ${s.label.toLowerCase()} yet - add one with the form</td></tr>`);
+}
+
+// ================= CRUD =================
+async function createItem(ev) {
+  ev.preventDefault();
+  const body = {};
+  new FormData(ev.target).forEach((v, k) => { if (v !== "") body[k] = NUMBER_FIELDS.includes(k) ? Number(v) : v; });
+  try {
+    const saved = await api("POST", "/api/" + current, body);
+    toast("✔ " + SERVICES[current].one + " saved (id " + saved.id + ")");
+    ev.target.reset(); loadOne(current);
+  } catch (e) { toast(e.message, true); }
+}
+async function setStatus(id, status) {
+  try { await api("PATCH", `/api/${current}/${id}/status?status=${status}`); toast("✔ Status changed to " + status); loadOne(current); }
+  catch (e) { toast(e.message, true); }
+}
+async function markRead(id) {
+  try { await api("PATCH", `/api/notifications/${id}/read`); toast("✔ Marked as read"); loadOne(current); }
+  catch (e) { toast(e.message, true); }
+}
+async function removeItem(id) {
+  if (!confirm("Delete record #" + id + "?")) return;
+  try { await api("DELETE", `/api/${current}/${id}`); toast("✔ Deleted #" + id); loadOne(current); }
+  catch (e) { toast(e.message, true); }
+}
+
+$("password").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+if (token) { try { $("who").textContent = sessionStorage.getItem("aegisUser") || ""; } catch (e) {} startApp(); }
+</script>
+</body>
+</html>
